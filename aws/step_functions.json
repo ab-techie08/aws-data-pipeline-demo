@@ -1,0 +1,26 @@
+{
+  "Comment": "Bronze -> Glue ETL -> Athena gold, with failure notification",
+  "StartAt": "RunGlueETL",
+  "States": {
+    "RunGlueETL": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {"JobName": "orders-bronze-to-silver"},
+      "Retry": [{"ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "BackoffRate": 2.0}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "NotifyFailure"}],
+      "Next": "RunAthenaGold"
+    },
+    "RunAthenaGold": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {"QueryString": "SELECT order_date, product, ROUND(SUM(revenue),2) AS revenue FROM silver_orders WHERE status='completed' GROUP BY order_date, product"},
+      "End": true
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {"TopicArn": "arn:aws:sns:us-east-1:<account>:pipeline-alerts", "Message": "Orders pipeline failed"},
+      "End": true
+    }
+  }
+}

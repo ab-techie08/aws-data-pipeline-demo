@@ -1,0 +1,10 @@
+order_id,customer_id,order_date,product,quantity,unit_price,status
+1001,C001,2026-12-01,Widget,2,19.99,completed
+1002,C002,2026-12-01,Gadget,1,49.50,completed
+1003,C001,2026-12-02,Widget,1,19.99,completed
+1003,C001,2026-12-02,Widget,1,19.99,completed
+1004,,2026-12-02,Gizmo,3,9.99,completed
+1005,C003,2026-12-03,Gadget,-1,49.50,completed
+1006,C004,2026-12-03,Gizmo,5,9.99,pending
+1007,C002,2026-12-04,Widget,4,19.99,completed
+1008,C005,not-a-date,Gadget,2,49.50,completed
